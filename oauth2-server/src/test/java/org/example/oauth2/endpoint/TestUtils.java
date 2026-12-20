@@ -1,6 +1,8 @@
 package org.example.oauth2.endpoint;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.example.oauth2.model.AppCreationRequest;
 import org.example.oauth2.model.Developer;
 import org.example.oauth2.model.Token;
@@ -18,7 +20,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 public class TestUtils {
 
-    private static final ObjectMapper objectMapper = new ObjectMapper();
+    // Token responses leave out generatedAt, which Jackson 3 would otherwise reject for a primitive
+    private static final ObjectMapper objectMapper = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+            .build();
 
     public static Token getPasswordToken(final MockMvc mockMvc, final String username,
                                          final String password) throws Exception {

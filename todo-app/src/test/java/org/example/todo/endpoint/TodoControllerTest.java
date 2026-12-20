@@ -1,15 +1,12 @@
 package org.example.todo.endpoint;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.boot.test.context.SpringBootTest;
+import tools.jackson.databind.ObjectMapper;
 import org.example.todo.Application;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.SpringApplicationConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
-import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -20,9 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@RunWith(SpringJUnit4ClassRunner.class)
-@WebAppConfiguration
-@SpringApplicationConfiguration(Application.class)
+@SpringBootTest(classes = Application.class)
 public class TodoControllerTest {
 
     @Autowired
@@ -33,7 +28,7 @@ public class TodoControllerTest {
 
     private MockMvc mockMvc;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
     }
@@ -45,7 +40,7 @@ public class TodoControllerTest {
                 .andExpect(status().isOk());
     }
 
-    @Ignore
+    @Disabled
     @Test
     public void shouldRefuseToReadOtherUsersTodo() throws Exception {
         mockMvc.perform(get("/todos/otherusername/todos")
@@ -56,7 +51,7 @@ public class TodoControllerTest {
 
     @Test
     public void shouldShowStats() throws Exception {
-        mockMvc.perform(get("/todos/"))
+        mockMvc.perform(get("/todos"))
                 .andDo(print())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.count", is(1)));

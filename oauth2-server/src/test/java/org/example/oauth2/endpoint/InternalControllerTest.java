@@ -3,15 +3,12 @@ package org.example.oauth2.endpoint;
 import org.example.oauth2.Application;
 import org.example.oauth2.exception.NoSuchTokenException;
 import org.example.oauth2.model.Token;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.SpringApplicationConfiguration;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
-import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -27,16 +24,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@RunWith(SpringJUnit4ClassRunner.class)
-@WebAppConfiguration
-@SpringApplicationConfiguration(Application.class)
+@SpringBootTest(classes = Application.class)
 public class InternalControllerTest {
 
 
     private static final String TOKEN_PATH = "/internal/tokens/{token}";
-    private static final String TOKENS_PATH = "/internal/tokens/";
+    private static final String TOKENS_PATH = "/internal/tokens";
 
-    private static final String CLIENTS_PATH = "/internal/clients/";
+    private static final String CLIENTS_PATH = "/internal/clients";
     private static final String CLIENT_PATH = "/internal/clients/{client_id}";
 
     @Autowired
@@ -44,7 +39,7 @@ public class InternalControllerTest {
 
     private MockMvc mockMvc;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
     }
@@ -56,7 +51,7 @@ public class InternalControllerTest {
         mockMvc.perform(get(TOKEN_PATH, token.getAccessToken()))
                 .andDo(print())
                 .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.token.access_token", is(token.getAccessToken())))
                 .andExpect(jsonPath("$.token.expires_in", is((int) token.getExpiresIn())));
     }
@@ -75,7 +70,7 @@ public class InternalControllerTest {
         mockMvc.perform(get(TOKENS_PATH))
                 .andDo(print())
                 .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(1))));
     }
 
@@ -84,7 +79,7 @@ public class InternalControllerTest {
         mockMvc.perform(get(CLIENTS_PATH))
                 .andDo(print())
                 .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(1))));
     }
 
@@ -93,7 +88,7 @@ public class InternalControllerTest {
         mockMvc.perform(get(CLIENT_PATH, "myid"))
                 .andDo(print())
                 .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.client_id", is("myid")))
                 .andExpect(jsonPath("$.client_secret", is("mysecret")));
     }
