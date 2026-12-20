@@ -2,12 +2,13 @@ package org.example.oauth2.service;
 
 import org.example.oauth2.exception.MissingAuthorizationHeaderException;
 import org.example.oauth2.model.Token;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 public class AuthTokenValidationServiceTest {
@@ -17,7 +18,7 @@ public class AuthTokenValidationServiceTest {
 
     private AuthTokenValidationService service;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         final TokenService mockTokenService = Mockito.mock(TokenService.class);
         service = new AuthTokenValidationService(mockTokenService);
@@ -30,24 +31,24 @@ public class AuthTokenValidationServiceTest {
         assertThat(service.validate("Bearer 123"), is(GOOD_TOKEN));
     }
 
-    @Test(expected = MissingAuthorizationHeaderException.class)
+    @Test
     public void shouldGiveErrorForMissingHeader() throws Exception {
-        service.validate(null);
+        assertThrows(MissingAuthorizationHeaderException.class, () -> service.validate(null));
     }
 
-    @Test(expected = MissingAuthorizationHeaderException.class)
+    @Test
     public void shouldGiveErrorForMissingToken() throws Exception {
-        service.validate("Bearer");
+        assertThrows(MissingAuthorizationHeaderException.class, () -> service.validate("Bearer"));
     }
 
-    @Test(expected = MissingAuthorizationHeaderException.class)
+    @Test
     public void shouldGiveErrorForMalformedToken() throws Exception {
-        service.validate("Bear one");
+        assertThrows(MissingAuthorizationHeaderException.class, () -> service.validate("Bear one"));
     }
 
-    @Test(expected = MissingAuthorizationHeaderException.class)
+    @Test
     public void shouldGiveErrorForMalformedTokenWithExtraStuff() throws Exception {
-        service.validate("Bearer 1234 567");
+        assertThrows(MissingAuthorizationHeaderException.class, () -> service.validate("Bearer 1234 567"));
     }
 
 }

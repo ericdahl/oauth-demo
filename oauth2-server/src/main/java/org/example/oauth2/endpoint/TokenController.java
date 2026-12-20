@@ -1,6 +1,5 @@
 package org.example.oauth2.endpoint;
 
-import org.apache.tomcat.util.codec.binary.Base64;
 import org.example.oauth2.exception.AuthorizationException;
 import org.example.oauth2.exception.BadRequestException;
 import org.example.oauth2.exception.ErrorResponseException;
@@ -14,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Base64;
 import java.util.Set;
 
 @RequestMapping("/oauth")
@@ -65,7 +65,12 @@ public class TokenController {
             throw new BadRequestException("Not valid authorization header");
         }
         authorizationHeader = authorizationHeader.replaceFirst("^Basic ", "");
-        final byte[] bytes = Base64.decodeBase64(authorizationHeader);
+        final byte[] bytes;
+        try {
+            bytes = Base64.getDecoder().decode(authorizationHeader);
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException("Not a valid authorization header");
+        }
         final String[] split = new String(bytes).split(":");
         if (split.length != 2) {
             throw new BadRequestException("Not a valid authorization header");

@@ -18,8 +18,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.client.DefaultResponseErrorHandler;
 import org.springframework.web.client.RestTemplate;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URI;
 import java.util.List;
@@ -66,7 +66,7 @@ public class OAuthResourceController {
 
         final String target = resolvedResource.getTarget();
 
-        final HttpMethod httpMethod = HttpMethod.resolve(request.getMethod());
+        final HttpMethod httpMethod = HttpMethod.valueOf(request.getMethod());
 
         LOGGER.info("[{}] [{}]", httpMethod, target);
         HttpHeaders headers = new HttpHeaders();
@@ -75,7 +75,7 @@ public class OAuthResourceController {
 
         // FIXME: Don't look
         final ResponseEntity<byte[]> responseEntity = restTemplate.exchange(target, httpMethod, requestEntity, byte[].class);
-        for (Map.Entry<String, List<String>> entry : responseEntity.getHeaders().entrySet()) {
+        for (Map.Entry<String, List<String>> entry : responseEntity.getHeaders().headerSet()) {
             if (HttpHeaders.CONTENT_TYPE.equals(entry.getKey())) {
                 for (String headerValue : entry.getValue()) {
 

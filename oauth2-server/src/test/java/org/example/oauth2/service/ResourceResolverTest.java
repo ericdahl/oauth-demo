@@ -2,22 +2,22 @@ package org.example.oauth2.service;
 
 import org.example.oauth2.model.internal.ResourceConfig;
 import org.example.oauth2.model.internal.ResourcePathConfig;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.util.Optional;
 
 import static org.hamcrest.CoreMatchers.is;
-import static org.junit.Assert.assertThat;
-import static org.mockito.Matchers.eq;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 public class ResourceResolverTest {
 
     private ResourceResolver resolver;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         ResourceConfig mockResourceConfig = Mockito.mock(ResourceConfig.class);
         ResourcePathConfig mockResourcePathConfig = Mockito.mock(ResourcePathConfig.class);

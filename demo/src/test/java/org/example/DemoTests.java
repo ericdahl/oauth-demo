@@ -1,15 +1,12 @@
 package org.example;
 
 import com.jayway.jsonpath.JsonPath;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.SpringApplicationConfiguration;
-import org.springframework.boot.test.WebIntegrationTest;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.*;
 import org.springframework.http.client.ClientHttpResponse;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.DefaultResponseErrorHandler;
@@ -25,9 +22,7 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
 
-@RunWith(SpringJUnit4ClassRunner.class)
-@WebIntegrationTest
-@SpringApplicationConfiguration(Application.class)
+@SpringBootTest(classes = Application.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class DemoTests {
 
     @Value("http://localhost:${local.server.port}")
@@ -35,7 +30,7 @@ public class DemoTests {
 
     private RestTemplate restTemplate;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         restTemplate = new RestTemplate();
         restTemplate.setErrorHandler(new DefaultResponseErrorHandler() {
@@ -68,7 +63,7 @@ public class DemoTests {
         final ResponseEntity<String> responseEntity = restTemplate.exchange(target + "/oauth/apps/me", HttpMethod.GET, httpEntity, String.class);
 
         assertThat(responseEntity.getStatusCode(), is(HttpStatus.OK));
-        assertThat(responseEntity.getHeaders().getContentType(), is(MediaType.APPLICATION_JSON_UTF8));
+        assertThat(responseEntity.getHeaders().getContentType(), is(MediaType.APPLICATION_JSON));
 
         final String json = responseEntity.getBody();
         assertThat(JsonPath.read(json, "$.developer.name"), is("mydeveloperusername"));
@@ -85,7 +80,7 @@ public class DemoTests {
 
         final ResponseEntity<String> responseEntity = restTemplate.exchange(target + "/go/todos", HttpMethod.GET, httpEntity, String.class);
         assertThat(responseEntity.getStatusCode(), is(HttpStatus.OK));
-        assertThat(responseEntity.getHeaders().getContentType(), is(MediaType.APPLICATION_JSON_UTF8));
+        assertThat(responseEntity.getHeaders().getContentType(), is(MediaType.APPLICATION_JSON));
         assertThat(JsonPath.read(responseEntity.getBody(), "$.count"), is(1));
     }
 
@@ -149,7 +144,7 @@ public class DemoTests {
 
         assertThat(responseEntity.getStatusCode(), is(HttpStatus.OK));
 
-        assertThat(responseEntity.getHeaders().getContentType(), is(MediaType.APPLICATION_JSON_UTF8));
+        assertThat(responseEntity.getHeaders().getContentType(), is(MediaType.APPLICATION_JSON));
     }
 
     private String getPasswordToken() {
